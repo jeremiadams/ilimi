@@ -72,7 +72,10 @@ export const POST = async (req: NextRequest) => {
 				content: `Can you generate a course for ${message}?`,
 			},
 		],
-		max_completion_tokens: 10, // Limit output for yes/no validation
+		// gpt-5-nano is a reasoning model: reasoning tokens count against
+		// max_completion_tokens, so a tiny cap starves the answer entirely.
+		reasoning_effort: 'minimal',
+		max_completion_tokens: 512,
 	})
 
 	if (
@@ -101,6 +104,9 @@ export const POST = async (req: NextRequest) => {
 			},
 		],
 		response_format: zodResponseFormat(CourseOutline, 'course_outline'),
+		// The outline is small and structured; low effort keeps latency
+		// well inside the serverless window without hurting quality.
+		reasoning_effort: 'low',
 	})
 
 	const course_outline = completion.choices[0].message

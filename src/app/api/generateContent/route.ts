@@ -117,6 +117,9 @@ Requirements:
 			model: 'gpt-5-nano',
 			messages: newMessages,
 			response_format: zodResponseFormat(CourseContent, 'content'),
+			// Streaming keeps the connection alive, but lower effort still
+			// cuts time-to-first-token noticeably on gpt-5-nano.
+			reasoning_effort: 'low',
 		})
 
 		const encoder = new TextEncoder()

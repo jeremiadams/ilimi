@@ -91,8 +91,14 @@ export const AppContextProvider: FC<AppContextProviderProps> = ({
 			setCurrentStep(2)
 
 			if (!response.ok) {
-				const errorData = await response.json()
-				throw new Error(errorData.error)
+				// A gateway timeout (504) returns plain text, not JSON — parsing
+				// it blindly used to surface a raw SyntaxError in the toast.
+				let errorMessage = 'Generation took too long. Please try again.'
+				try {
+					const errorData = await response.json()
+					if (errorData?.error) errorMessage = errorData.error
+				} catch {}
+				throw new Error(errorMessage)
 			}
 
 			// Step 3: Creating pathway

@@ -89,6 +89,9 @@ export const POST = async (req: NextRequest) => {
 			},
 		],
 		response_format: zodResponseFormat(quizSchema, 'quizSchema'),
+		// Buffered call on a reasoning model: keep effort low so it stays
+		// inside the serverless duration window.
+		reasoning_effort: 'low',
 	})
 
 	const quiz = completion.choices[0].message
